@@ -10,6 +10,7 @@ import (
  "io"
  "os"
  "path/filepath"
+ "strings"
 
  "github.com/Leonidas144k/kgaga/internal/ledger"
 )
@@ -81,7 +82,7 @@ func disjointInputDirs(journalDir,checkpointDir,chainKeyFile,witnessKeyFile,expe
  for _,file:=range abs[2:] {
   for _,dir:=range abs[:2] {
    rel,err:=filepath.Rel(dir,file)
-   if err!=nil || rel=="." || (rel!=".." && len(rel)>0 && rel[:1]!="." ){
+   if err!=nil || rel=="." || (rel!=".." && !strings.HasPrefix(rel,".."+string(os.PathSeparator))){
     return false
    }
   }
