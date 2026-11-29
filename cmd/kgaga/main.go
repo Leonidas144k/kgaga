@@ -344,6 +344,9 @@ func main() {
 	case "vault-init", "vault-put", "vault-import", "vault-activate", "vault-revoke":
 		runVaultOperator(os.Args[1],os.Args[2:])
 
+	case "ledger-inspect":
+		if err:=inspectLedgerArgs(os.Args[2:],os.Stdout);err!=nil { log.Fatalf("ledger inspection rejected: %v",err) }
+
 	case "demo-sentinel":
 		fs:=flag.NewFlagSet("demo-sentinel",flag.ExitOnError)
 		synthetic:=fs.Bool("synthetic",false,"Required: run isolated synthetic demonstration only")
@@ -481,6 +484,7 @@ func printUsage() {
 	fmt.Println(`Kgaga — Cryptographic Identity & Guardrails for AI Agents
 
 Usage:
+  kgaga ledger-inspect --journal-dir <dir> --checkpoint-dir <dir> --chain-key-file <file> --witness-key-file <file> --expected-head-file <file>  Verify an offline Ledger without mutation
   kgaga demo-sentinel --synthetic                            Run ephemeral synthetic-only Sentinel/Ledger lifecycle
   kgaga init                                                Generate root Ed25519 keys & kgaga.yaml
   kgaga mint --agent <id> --owner <email> --scopes <s1,s2> --audience <service>  Mint an Agent Passport
