@@ -64,3 +64,14 @@ Unresolved production gates: persistent KEK wrap budget and aggregate storage qu
 - [ ] Keep auto-suspension, auto-revocation, live credentials, external alert delivery and production deployment disabled.
 
 **Not met for production:** external rollback-resistant checkpoint anchoring, key custody, audited backups/recovery, multi-node consistency, independent security assessment, sustained load testing, integration with runtime CLI and operational alerting. No production readiness claim.
+
+## v0.7.0 runtime integration Increment 002
+
+- [ ] Confirm `ledger-inspect` verifies an offline test journal against separately retained trusted Head and two different protected HMAC keys
+- [ ] Confirm active and abandoned journal/checkpoint writer locks cause failure, with no automatic lock manipulation
+- [ ] Confirm malformed keys, symlink input files, unprotected trust files, stale Head, corrupted journal and tampered checkpoint are rejected
+- [ ] Confirm no file changes or record bodies in verifier output
+- [ ] Complete GitHub CI and developer-local full test suite before marking increment validated
+- [ ] Review external key custody, checkpoint generation, trusted Head distribution and operator identity before any real deployment
+
+No release tagging, production deployment or merge is authorised by a successful offline inspection.
