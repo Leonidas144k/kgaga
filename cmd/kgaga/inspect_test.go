@@ -7,6 +7,7 @@ import(
  "errors"
  "os"
  "path/filepath"
+ "strings"
  "testing"
  "time"
 
@@ -124,4 +125,27 @@ func TestLedgerInspectRejectsUnprotectedFilesAndUnsafePaths(t *testing.T){
  args[5]=f.args[7]
  if err:=inspectLedgerArgs(args,&bytes.Buffer{});err==nil{t.Fatal("shared chain and witness key accepted")}
  if err:=inspectLedgerArgs([]string{},&bytes.Buffer{});err==nil{t.Fatal("missing required flags accepted")}
+}
+
+func TestLedgerInspectHelpWithoutLedgerFiles(t *testing.T){
+ for _,argument:=range []string{"--help","-h"}{
+  t.Run(argument,func(t *testing.T){
+   var out bytes.Buffer
+   if err:=inspectLedgerArgs([]string{argument},&out);err!=nil{
+    t.Fatalf("help unexpectedly rejected: %v",err)
+   }
+   for _,required:=range []string{
+    "Usage: kgaga ledger-inspect",
+    "--journal-dir","--checkpoint-dir","--chain-key-file",
+    "--witness-key-file","--expected-head-file",
+   }{
+    if !strings.Contains(out.String(),required){
+     t.Fatalf("missing help text: %s",required)
+    }
+   }
+   if strings.Contains(out.String(),"invalid or unsafe"){
+    t.Fatal("help incorrectly treated as a validation error")
+   }
+  })
+ }
 }

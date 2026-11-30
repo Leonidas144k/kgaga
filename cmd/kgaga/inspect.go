@@ -98,6 +98,20 @@ type inspectOutput struct{
  ReadOnly bool `json:"read_only"`
 }
 
+// Help is a read-only informational request and does not require any
+// Ledger files, keys, or trusted expected Head.
+func printLedgerInspectHelp(out io.Writer,fs *flag.FlagSet)error{
+ if _,err:=fmt.Fprintln(out,"Usage: kgaga ledger-inspect [flags]");err!=nil{return err}
+ if _,err:=fmt.Fprintln(out,"Verify a stopped, offline Ledger against independently supplied trust files.");err!=nil{return err}
+ if _,err:=fmt.Fprintln(out,"All five flags are required for actual inspection:");err!=nil{return err}
+ var writeErr error
+ fs.VisitAll(func(f *flag.Flag){
+  if writeErr!=nil{return}
+  _,writeErr=fmt.Fprintf(out,"  --%s\n      %s\n",f.Name,f.Usage)
+ })
+ return writeErr
+}
+
 func inspectLedgerArgs(args []string,out io.Writer)error {
  if out==nil{return errInspectInput}
  fs:=flag.NewFlagSet("ledger-inspect",flag.ContinueOnError)
@@ -107,7 +121,11 @@ func inspectLedgerArgs(args []string,out io.Writer)error {
  chainFile:=fs.String("chain-key-file","","Protected HMAC chain key file (lowercase hex)")
  witnessFile:=fs.String("witness-key-file","","Protected witness HMAC key file (lowercase hex)")
  headFile:=fs.String("expected-head-file","","Independent, protected canonical JSON expected Head")
- if err:=fs.Parse(args);err!=nil || fs.NArg()!=0{return errInspectInput}
+ if err:=fs.Parse(args);err!=nil {
+  if errors.Is(err,flag.ErrHelp){return printLedgerInspectHelp(out,fs)}
+  return errInspectInput
+ }
+ if fs.NArg()!=0{return errInspectInput}
  if !disjointInputDirs(*journalDir,*checkpointDir,*chainFile,*witnessFile,*headFile){return errInspectInput}
  chain,err:=readInspectionKey(*chainFile)
  if err!=nil{return errInspectInput}

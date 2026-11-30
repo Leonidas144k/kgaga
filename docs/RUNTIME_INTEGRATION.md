@@ -14,6 +14,8 @@ Expected output fields: `mode=synthetic`, `advisory_signals=1`, `incident_transi
 
 ## Increment 002 — offline read-only Ledger inspection
 
+Use `./kgaga ledger-inspect --help` or `./kgaga ledger-inspect -h` to display flags **without requiring keys, journals or checkpoints**. Help does not perform an inspection.
+
 `kgaga ledger-inspect` checks the complete HMAC journal and separately authenticated local checkpoint against an **independently retained expected Head**. It requires a stopped/quiescent Ledger, and refuses to inspect when either writer lock exists. It opens the journal and checkpoint read-only without creating/removing locks, performing repair, truncating data, or exposing event payloads. A successful response is a minimal JSON statement of verified stream ID, record count, checkpoint match and read-only status. Failures exit nonzero without displaying keys or event contents.
 
 Required command:
@@ -34,7 +36,7 @@ This inspector verifies a quiescent local snapshot only. It does not guarantee a
 
 ## Next increments
 
-- Read-only verified Ledger inspection with independent operator-provided trust material and expected Head, without automatically recovering locks
+- Operator-supported trust-file provisioning and safe offline inspection workflow, without automatically recovering locks
 - Controlled single-host runtime wiring of audit and Sentinel, with safe startup and shutdown plus deliberate fail-closed behaviour
 - Operator identity, checkpoint trust and documented recovery boundaries
 - Isolated Gateway test with synthetic agents and safe failure injection
